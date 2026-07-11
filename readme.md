@@ -1,7 +1,7 @@
 # E-Commerce Backend API
 
 A full E-Commerce Backend built from using Node.js, Express, and MongoDB/Mongoose. This project follows the MVC architecture design and all the 2026 eYouth DECI curriculum.
-
+**Repository Link:** https://github.com/AcroBBG/ecommerce-backend
 ## Project Structure
 ```text
 ecommerce-backend/
