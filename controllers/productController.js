@@ -1,28 +1,22 @@
-const Product = require('../models/Product');
-exports.getAllProducts = async (req, res, next) => {
-  try { res.status(200).json({ success: true, data: await Product.find().populate('category') }); } catch (error) { next(error); }
-};
-exports.getProductById = async (req, res, next) => {
-  try {
-    const prod = await Product.findById(req.params.id).populate('category');
-    if (!prod) { res.status(404); throw new Error('Product not found'); }
-    res.status(200).json({ success: true, data: prod });
-  } catch (error) { next(error); }
-};
-exports.createProduct = async (req, res, next) => {
-  try { res.status(201).json({ success: true, data: await Product.create(req.body) }); } catch (error) { next(error); }
-};
-exports.updateProduct = async (req, res, next) => {
-  try {
-    const prod = await Product.findByIdAndUpdate(req.params.id, req.body, { new: true, runValidators: true });
-    if (!prod) { res.status(404); throw new Error('Product not found'); }
-    res.status(200).json({ success: true, data: prod });
-  } catch (error) { next(error); }
-};
-exports.deleteProduct = async (req, res, next) => {
-  try {
-    const prod = await Product.findByIdAndDelete(req.params.id);
-    if (!prod) { res.status(404); throw new Error('Product not found'); }
-    res.status(200).json({ success: true, message: 'Product deleted' });
-  } catch (error) { next(error); }
-};
+const Product = require("../models/Product");
+const asyncHandler = require("../utils/asyncHandler");
+
+exports.getAllProducts = asyncHandler(async (req, res) => {
+  const { category, minPrice, maxPrice, inStock, search } = req.query;
+  let query = {};
+
+  if (category) query.category = category;
+  if (minPrice || maxPrice) query.price = { $gte: minPrice || 0, $lte: maxPrice || Infinity };
+  if (inStock === "true") query.inStock = true;
+  if (search) query.name = { $regex: search, $options: "i" };
+
+  const products = await Product.find(query);
+  res.status(200).json({ status: "success", data: products });
+});
+
+exports.getProduct = asyncHandler(async (req, res) => {
+  // Task 5: Populate only name and description
+  const product = await Product.findById(req.params.id).populate("category", "name description");
+  if (!product) throw new AppError("No product found with that ID", 404);
+  res.status(200).json({ status: "success", data: product });
+});
